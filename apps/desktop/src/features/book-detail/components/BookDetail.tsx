@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { BookOpen, ChevronLeft, Trash2 } from "lucide-react";
 import booklyLogo from "../../../assets/bookly-logo.png";
-import type { BookRecord } from "../../library/services/libraryDb";
+import {
+  isBookInReadingProgress,
+  type BookRecord,
+} from "../../library/services/libraryDb";
 import { useBookDetail } from "../hooks/useBookDetail";
 import { DeleteBookModal } from "./DeleteBookModal";
 
@@ -26,6 +29,8 @@ export function BookDetail({
   );
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const isReadingInProgress = isBookInReadingProgress(book);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -138,7 +143,7 @@ export function BookDetail({
                 strokeWidth={2.5}
                 aria-hidden="true"
               />
-              <span>Read</span>
+              <span>{isReadingInProgress ? "Continue" : "Read"}</span>
             </button>
 
             <button

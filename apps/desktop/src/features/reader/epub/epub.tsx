@@ -1,1 +1,4 @@
-export {};
+export {
+  loadEpubBookFromStoredPath,
+  type LoadedEpubBook,
+} from "./epubLoader";

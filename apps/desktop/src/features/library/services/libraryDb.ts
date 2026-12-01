@@ -94,7 +94,7 @@ async function getDb(): Promise<Database> {
   return dbPromise;
 }
 
-async function withDbRetry<T>(
+export async function withDbRetry<T>(
   operation: (db: Database) => Promise<T>,
   maxAttempts = 4
 ): Promise<T> {
@@ -243,14 +243,63 @@ const CREATE_METADATA_CACHE_TABLE_SQL = `
   );
 `;
 
+export function isBookInReadingProgress(book: BookRecord): boolean {
+  return book.currentPage > 1 && book.progress > 0 && book.progress < 100;
+}
+
 export async function touchBookOpenedInDb(bookId: string): Promise<void> {
   await withDbRetry(async (db) => {
     await db.execute(
       `UPDATE books
-       SET last_opened_at = $1,
-           progress = CASE WHEN progress <= 0 THEN 1 ELSE progress END
-       WHERE id = $2`,
+       SET last_opened_at = $1
+       WHERE id = $2 AND current_page > 1`,
       [Date.now(), bookId]
+    );
+  });
+}
+
+export async function updateBookReadingProgressInDb(
+  bookId: string,
+  currentPage: number,
+  totalPages: number
+): Promise<void> {
+  if (totalPages <= 0) return;
+  const safePage = Math.max(1, Math.min(totalPages, Math.floor(currentPage)));
+
+  if (safePage <= 1) {
+    await clearBookReadingStatusInDb(bookId);
+    return;
+  }
+
+  const progress =
+    safePage >= totalPages
+      ? 100
+      : Math.max(1, Math.min(99, Math.round((safePage / totalPages) * 100)));
+
+  await withDbRetry(async (db) => {
+    await db.execute(
+      `UPDATE books
+       SET current_page = $1,
+           total_pages = $2,
+           progress = $3,
+           last_opened_at = $4
+       WHERE id = $5`,
+      [safePage, totalPages, progress, Date.now(), bookId]
+    );
+  });
+}
+
+export async function clearBookReadingStatusInDb(
+  bookId: string
+): Promise<void> {
+  await withDbRetry(async (db) => {
+    await db.execute(
+      `UPDATE books
+       SET last_opened_at = NULL,
+           progress = 0,
+           current_page = 1
+       WHERE id = $1`,
+      [bookId]
     );
   });
 }
@@ -264,6 +313,18 @@ export async function deleteBookFromDb(bookId: string): Promise<void> {
       ]);
     } catch {
       // Cache table may not exist yet
+    }
+    try {
+      await db.execute(`DELETE FROM book_highlights WHERE book_id = $1`, [
+        bookId,
+      ]);
+    } catch {
+      // Highlights table may not exist yet
+    }
+    try {
+      await db.execute(`DELETE FROM book_notes WHERE book_id = $1`, [bookId]);
+    } catch {
+      // Notes table may not exist yet
     }
   });
 }

@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { evictBookSession } from "../../reader/pdf/bookSessionCache";
 import {
+  clearBookReadingStatusInDb,
   deleteBookFromDb,
+  isBookInReadingProgress,
   listBooksFromDb,
   touchBookOpenedInDb,
   type BookRecord,
@@ -13,6 +16,7 @@ export interface LibraryState {
   isLoading: boolean;
   refreshBooks: () => Promise<void>;
   markBookOpened: (bookId: string) => Promise<void>;
+  removeFromLeftOnRead: (bookId: string) => Promise<void>;
   deleteBook: (book: BookRecord) => Promise<void>;
 }
 
@@ -37,11 +41,7 @@ export function useLibrary(): LibraryState {
 
   const leftOnReadBooks = useMemo(() => {
     return books
-      .filter(
-        (book) =>
-          (book.lastOpenedAt !== null || book.progress > 0) &&
-          book.progress < 100
-      )
+      .filter(isBookInReadingProgress)
       .sort(
         (a, b) =>
           (b.lastOpenedAt ?? b.createdAt) - (a.lastOpenedAt ?? a.createdAt)
@@ -55,6 +55,19 @@ export function useLibrary(): LibraryState {
         await refreshBooks();
       } catch (err) {
         console.error("Failed to update last_opened_at:", err);
+      }
+    },
+    [refreshBooks]
+  );
+
+  const removeFromLeftOnRead = useCallback(
+    async (bookId: string) => {
+      try {
+        evictBookSession(bookId);
+        await clearBookReadingStatusInDb(bookId);
+        await refreshBooks();
+      } catch (err) {
+        console.error("Failed to clear reading status:", err);
       }
     },
     [refreshBooks]
@@ -84,6 +97,7 @@ export function useLibrary(): LibraryState {
     isLoading,
     refreshBooks,
     markBookOpened,
+    removeFromLeftOnRead,
     deleteBook,
   };
 }
