@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { BookOpen, ChevronLeft, Trash2 } from "lucide-react";
-import booklyLogo from "../../../assets/bookly-logo.png";
 import {
   isBookInReadingProgress,
   type BookRecord,
@@ -60,19 +59,12 @@ export function BookDetail({
 
   return (
     <div className="animate-fade-in flex min-h-screen w-full flex-col bg-[#f5e5cc]">
-      <header className="flex w-full items-center px-6 py-5">
-        <img
-          src={booklyLogo}
-          alt="Bookly"
-          draggable={false}
-          className="h-9 w-9 shrink-0 object-contain select-none"
-        />
-
+      <header className="flex w-full items-center py-5 pr-10 pl-6">
         <button
           type="button"
           aria-label="Back to library"
           onClick={onBack}
-          className="ml-14 inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[#000000]/85 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] active:opacity-75 focus:ring-0 focus:outline-none"
+          className="inline-flex h-9 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[#000000]/85 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] active:opacity-75 focus:ring-0 focus:outline-none"
         >
           <ChevronLeft
             className="-ml-1.5 h-5 w-5"
@@ -82,7 +74,7 @@ export function BookDetail({
         </button>
       </header>
 
-      <main className="flex w-full flex-1 flex-col gap-10 pt-4 pr-10 pb-16 pl-[7.25rem] md:flex-row md:items-start md:gap-12">
+      <main className="flex w-full flex-1 flex-col gap-10 pt-2 pr-10 pb-16 pl-6 md:flex-row md:items-start md:gap-12">
         <div className="w-[230px] shrink-0 md:w-[258px]">
           <div className="aspect-[2/3] w-full overflow-hidden rounded-none border border-[#000000]/12 bg-[#ffffff]">
             {book.coverData ? (
