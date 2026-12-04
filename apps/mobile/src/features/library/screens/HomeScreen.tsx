@@ -181,7 +181,7 @@ function HomeScreenContent({
                 aria-haspopup="menu"
                 aria-expanded={isSettingsOpen}
                 onClick={() => setIsSettingsOpen((prev) => !prev)}
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-[#f5e5cc]/90 p-1 text-[#000000]/80 shadow-none ring-0 outline-none backdrop-blur-xs transition-colors duration-150 hover:text-[#f56565] active:opacity-75 disabled:cursor-wait disabled:opacity-60 focus:ring-0 focus:outline-none"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-[#f5e5cc]/90 p-1 text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] active:opacity-75 disabled:cursor-wait disabled:opacity-60 focus:ring-0 focus:outline-none"
               >
                 {isImporting ? (
                   <Loader2

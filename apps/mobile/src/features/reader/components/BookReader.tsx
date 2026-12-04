@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   updateBookReadingProgressInDb,
@@ -21,7 +21,8 @@ import { useBookDocument } from "../hooks/useBookDocument";
 import { NoteEditorModal } from "../notes/NoteEditorModal";
 import { NoteHoverTooltip } from "../notes/NoteHoverTooltip";
 import { useBookNotes } from "../notes/useBookNotes";
-import type { PaperTheme, ReaderFontId } from "../types/reader.types";
+import type { PaperTheme, ReaderFontId, TocItem } from "../types/reader.types";
+import { ContentsSidebar } from "./ContentsSidebar";
 import { ReaderFooter } from "./ReaderFooter";
 import { ReaderHeader } from "./ReaderHeader";
 import {
@@ -56,9 +57,16 @@ export function BookReader({
   const [focusNoteId, setFocusNoteId] = useState<string | null>(
     initialJumpNoteId ?? null
   );
+  const [isTocOpen, setIsTocOpen] = useState(false);
 
   const doc = useBookDocument(book);
-  const { isLoading: isDocLoading, totalPages, syncViewportPreload } = doc;
+  const {
+    isLoading: isDocLoading,
+    totalPages,
+    toc,
+    syncViewportPreload,
+    boostPagePreload,
+  } = doc;
 
   const [currentPage, setCurrentPage] = useState<number>(() =>
     Math.max(1, initialJumpPage ?? (book.currentPage || 1))
@@ -250,6 +258,50 @@ export function BookReader({
     openNoteModalForSelection(captured);
   }, [dismissSelection, openNoteModalForSelection, pendingSelection]);
 
+  const activeTocId = useMemo(() => {
+    if (toc.length === 0) return null;
+    let bestItem: TocItem | null = null;
+    for (const item of toc) {
+      if (item.page <= currentPage) {
+        if (!bestItem || item.page >= bestItem.page) {
+          bestItem = item;
+        }
+      }
+    }
+    return bestItem?.id ?? null;
+  }, [currentPage, toc]);
+
+  const handleToggleToc = useCallback(() => {
+    hideSelectionTooltip();
+    clearHoveredNote();
+    setIsTocOpen((prev) => !prev);
+  }, [clearHoveredNote, hideSelectionTooltip]);
+
+  const handleCloseToc = useCallback(() => {
+    setIsTocOpen(false);
+  }, []);
+
+  const handleSelectTocPage = useCallback(
+    (targetPage: number) => {
+      if (totalPages <= 0) return;
+      const clamped = Math.max(1, Math.min(totalPages, Math.floor(targetPage)));
+      hasUserTurnedPageRef.current = true;
+      setFocusNoteId(null);
+      dismissSelection();
+      clearHoveredNote();
+      setCurrentPage(clamped);
+      setIsTocOpen(false);
+    },
+    [clearHoveredNote, dismissSelection, totalPages]
+  );
+
+  const handleHoverTocPage = useCallback(
+    (targetPage: number) => {
+      boostPagePreload(targetPage);
+    },
+    [boostPagePreload]
+  );
+
   // Preload sliding window around currentPage
   useEffect(() => {
     if (isDocLoading || totalPages <= 0) return;
@@ -331,6 +383,11 @@ export function BookReader({
       }
 
       if (event.key === "Escape") {
+        if (isTocOpen) {
+          event.preventDefault();
+          setIsTocOpen(false);
+          return;
+        }
         if (pendingSelection) {
           event.preventDefault();
           dismissSelection();
@@ -339,7 +396,7 @@ export function BookReader({
         void handleBack();
         return;
       }
-      if (isDocLoading || Boolean(doc.errorMessage)) return;
+      if (isTocOpen || isDocLoading || Boolean(doc.errorMessage)) return;
 
       if (event.key === "ArrowRight" || event.key === "PageDown") {
         event.preventDefault();
@@ -363,6 +420,7 @@ export function BookReader({
     handleSlideNext,
     handleSlidePrev,
     isDocLoading,
+    isTocOpen,
     noteModalSelection,
     pendingSelection,
   ]);
@@ -374,10 +432,12 @@ export function BookReader({
         paperTheme={paperTheme}
         fontId={fontId}
         fontSize={fontSize}
+        isTocOpen={isTocOpen}
         onBack={() => void handleBack()}
         onPaperThemeChange={handlePaperThemeChange}
         onFontIdChange={handleFontIdChange}
         onFontSizeChange={handleFontSizeChange}
+        onToggleToc={handleToggleToc}
       />
 
       {doc.isLoading ? (
@@ -457,6 +517,15 @@ export function BookReader({
         selectedText={noteModalSelection?.selectedText ?? ""}
         onClose={closeNoteModal}
         onSave={handleSaveNote}
+      />
+
+      <ContentsSidebar
+        isOpen={isTocOpen}
+        toc={toc}
+        activeTocId={activeTocId}
+        onSelectPage={handleSelectTocPage}
+        onHoverPage={handleHoverTocPage}
+        onClose={handleCloseToc}
       />
     </div>
   );

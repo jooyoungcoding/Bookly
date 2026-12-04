@@ -4,7 +4,10 @@ import {
   saveCachedBookDetails,
   type BookRecord,
 } from "../../library/services/libraryDb";
-import { fetchBookInfoFromOpenLibrary } from "../services/openLibraryService";
+import {
+  fetchBookInfoFromOpenLibrary,
+  isUsableBookAuthor,
+} from "../services/openLibraryService";
 
 export interface BookDetailMetadata {
   author: string;
@@ -14,9 +17,7 @@ export interface BookDetailMetadata {
 }
 
 function getCleanInitialAuthor(author: string | null): string | null {
-  if (!author) return null;
-  const trimmed = author.trim();
-  return trimmed.length > 3 ? trimmed : null;
+  return isUsableBookAuthor(author) ? author.trim() : null;
 }
 
 export function useBookDetail(
@@ -37,9 +38,15 @@ export function useBookDetail(
   bookRef.current = book;
 
   useEffect(() => {
+    const cleanPropAuthor = getCleanInitialAuthor(book.author);
+    if (cleanPropAuthor) {
+      setAuthor((prev) => prev || cleanPropAuthor);
+    }
+  }, [book.author]);
+
+  useEffect(() => {
     const currentBook = bookRef.current;
-    const controller = new AbortController();
-    let cancelled = false;
+    let active = true;
 
     setAuthor(getCleanInitialAuthor(currentBook.author));
     setGenre(null);
@@ -49,11 +56,15 @@ export function useBookDetail(
     const loadDetails = async () => {
       try {
         const cached = await getCachedBookDetails(currentBook.id);
-        if (cancelled) return;
+        if (!active) return;
 
         if (cached) {
-          if (cached.author) setAuthor(cached.author);
-          if (cached.genre) setGenre(cached.genre);
+          if (isUsableBookAuthor(cached.author)) {
+            setAuthor(cached.author);
+          }
+          if (cached.genre) {
+            setGenre(cached.genre);
+          }
           if (cached.description) {
             setDescription(cached.description);
             setIsLoading(false);
@@ -67,15 +78,12 @@ export function useBookDetail(
           {
             storedPath: currentBook.storedPath,
             format: currentBook.format,
-            signal: controller.signal,
           }
         );
-        if (cancelled) return;
+        if (!active) return;
 
         const resolvedAuthor =
-          remote.author ||
-          getCleanInitialAuthor(currentBook.author) ||
-          currentBook.author;
+          remote.author || getCleanInitialAuthor(currentBook.author);
 
         setAuthor(resolvedAuthor);
         setGenre(remote.genre);
@@ -94,12 +102,9 @@ export function useBookDetail(
           await onMetadataUpdatedRef.current?.();
         }
       } catch (err) {
-        if (err instanceof DOMException && err.name === "AbortError") {
-          return;
-        }
         console.error("Failed to fetch book details:", err);
       } finally {
-        if (!cancelled) {
+        if (active) {
           setIsLoading(false);
         }
       }
@@ -108,13 +113,12 @@ export function useBookDetail(
     void loadDetails();
 
     return () => {
-      cancelled = true;
-      controller.abort();
+      active = false;
     };
   }, [book.id]);
 
   return {
-    author: author || book.author || "Unknown author",
+    author: author || getCleanInitialAuthor(book.author) || "Unknown author",
     genre: genre || (isLoading ? "Loading..." : "General"),
     description,
     isLoading,

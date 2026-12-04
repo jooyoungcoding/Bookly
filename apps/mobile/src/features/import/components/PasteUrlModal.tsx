@@ -76,7 +76,7 @@ export function PasteUrlModal({
           onClose();
         }
       }}
-      className="animate-fade-in fixed inset-0 z-40 flex items-center justify-center bg-[#000000]/25 px-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[#000000]/25 px-4"
     >
       <div className="w-full max-w-[380px] rounded-[12px] border-0 bg-[#ffffff] p-5 text-left shadow-none ring-0 outline-none">
         <div className="flex items-center justify-between">

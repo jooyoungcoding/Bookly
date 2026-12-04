@@ -1,15 +1,17 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, ChevronLeft, Trash2 } from "lucide-react";
 import {
   isBookInReadingProgress,
   type BookRecord,
 } from "../../library/services/libraryDb";
 import { useBookDetail } from "../hooks/useBookDetail";
+import { DeleteBookModal } from "./DeleteBookModal";
 
 export interface BookDetailProps {
   book: BookRecord;
   onBack: () => void;
   onRead?: (book: BookRecord) => Promise<void> | void;
+  onDelete?: (book: BookRecord) => Promise<void> | void;
   onMetadataUpdated?: () => Promise<void> | void;
 }
 
@@ -17,26 +19,43 @@ export function BookDetail({
   book,
   onBack,
   onRead,
+  onDelete,
   onMetadataUpdated,
 }: BookDetailProps) {
   const { author, genre, description, isLoading } = useBookDetail(
     book,
     onMetadataUpdated
   );
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const isReadingInProgress = isBookInReadingProgress(book);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onBack();
+      if (event.key !== "Escape" || isDeleting) return;
+      if (isConfirmOpen) {
+        setIsConfirmOpen(false);
+        return;
       }
+      onBack();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onBack]);
+  }, [isConfirmOpen, isDeleting, onBack]);
+
+  const handleConfirmDelete = async () => {
+    if (isDeleting || !onDelete) return;
+    setIsDeleting(true);
+    try {
+      await onDelete(book);
+    } finally {
+      setIsDeleting(false);
+      setIsConfirmOpen(false);
+    }
+  };
 
   return (
     <div className="animate-fade-in flex min-h-dvh w-full flex-col bg-[#f5e5cc]">
@@ -121,8 +140,10 @@ export function BookDetail({
 
             <button
               type="button"
+              disabled={isDeleting}
               aria-label="Delete book"
-              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[11px] border-0 bg-[#f4dbb8] font-bold text-[#000000] shadow-none ring-0 outline-none transition-colors duration-150 hover:bg-[#f56565] hover:text-[#ffffff] active:bg-[#f56565] active:text-[#ffffff] active:opacity-85 focus:ring-0 focus:outline-none"
+              onClick={() => setIsConfirmOpen(true)}
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[11px] border-0 bg-[#f4dbb8] font-bold text-[#000000] shadow-none ring-0 outline-none transition-colors duration-150 hover:bg-[#f56565] hover:text-[#ffffff] active:bg-[#f56565] active:text-[#ffffff] active:opacity-85 disabled:cursor-wait disabled:opacity-50 focus:ring-0 focus:outline-none"
             >
               <Trash2
                 className="h-[18px] w-[18px]"
@@ -152,6 +173,14 @@ export function BookDetail({
           </div>
         </div>
       </main>
+
+      <DeleteBookModal
+        isOpen={isConfirmOpen}
+        bookTitle={book.title}
+        isDeleting={isDeleting}
+        onCancel={() => setIsConfirmOpen(false)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </div>
   );
 }

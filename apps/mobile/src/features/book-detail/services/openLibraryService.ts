@@ -193,6 +193,9 @@ export function needsMetadataEnrichment(
   if (!isUsableBookAuthor(author)) {
     return true;
   }
+  if (!hasDiacritics(title)) {
+    return true;
+  }
   if (/^\d+[\s._-]/.test(title.trim())) {
     return true;
   }
@@ -585,7 +588,7 @@ export async function fetchCanonicalBookMetadata(
   };
 }
 
-const CHECKED_BOOKS_STORAGE_KEY = "bookly.mobile.olCheckedIds.v3";
+const CHECKED_BOOKS_STORAGE_KEY = "bookly.mobile.olCheckedIds.v4";
 
 export function getCheckedMetadataBookIds(): Set<string> {
   try {

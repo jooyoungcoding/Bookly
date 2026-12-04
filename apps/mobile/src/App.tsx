@@ -6,7 +6,12 @@ import { useLibrary } from "./features/library/hooks/useLibrary";
 import type { BookRecord } from "./features/library/services/libraryDb";
 import { BookDetail } from "./features/book-detail/components/BookDetail";
 import { BookReader } from "./features/reader/components/BookReader";
-import { prewarmBookSession } from "./features/reader/pdf/bookSessionCache";
+import {
+  evictBookSession,
+  prewarmBookSession,
+} from "./features/reader/pdf/bookSessionCache";
+import { evictCachedBookHighlight } from "./features/reader/highlights/useBookHighlight";
+import { evictCachedBookNotes } from "./features/reader/notes/useBookNotes";
 import { warmPdfJsEngine } from "./features/reader/pdf/pdfLoader";
 import "./App.css";
 
@@ -104,6 +109,18 @@ function App() {
     setReadingTarget(null);
   }, []);
 
+  const handleDeleteBook = useCallback(
+    async (book: BookRecord) => {
+      evictBookSession(book.id);
+      evictCachedBookHighlight(book.id);
+      evictCachedBookNotes(book.id);
+      await library.deleteBook(book);
+      setReadingTarget(null);
+      setSelectedBookId(null);
+    },
+    [library]
+  );
+
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
       const state = event.state as {
@@ -170,6 +187,7 @@ function App() {
         book={selectedBook}
         onBack={handleBackToHome}
         onRead={handleReadBook}
+        onDelete={handleDeleteBook}
         onMetadataUpdated={library.refreshBooks}
       />
     );

@@ -21,7 +21,7 @@ export function BookCard({ book, onSelect, onRemove }: BookCardProps) {
             event.stopPropagation();
             onRemove(book);
           }}
-          className="absolute top-2 left-2 z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-[#f4dbb8]/95 p-0 text-[#000000] shadow-xs backdrop-blur-xs transition-all duration-150 hover:bg-[#f56565] hover:text-[#ffffff] active:scale-95 focus:outline-none"
+          className="absolute top-2 left-2 z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] border-0 bg-[#f4dbb8]/95 p-0 text-[#000000] shadow-xs transition-all duration-150 hover:bg-[#f56565] hover:text-[#ffffff] active:scale-95 focus:outline-none"
         >
           <Trash2
             className="h-3.5 w-3.5"
