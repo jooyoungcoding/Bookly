@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChevronDown } from "lucide-react";
 import { PAPER_THEME_COLORS } from "../appearance/paperThemes";
 import { getReaderFontOption } from "../fonts/readerFontCatalog";
 import "../fonts/readerFonts.css";
@@ -40,12 +39,6 @@ interface NoteBlockSpan {
   noteId: string;
   start: number;
   end: number;
-}
-
-function getPaperBottomFadeGradient(paperTheme: PaperTheme): string {
-  return paperTheme === "white"
-    ? "linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 90%)"
-    : "linear-gradient(to bottom, rgba(224, 201, 166, 0) 0%, rgba(224, 201, 166, 0.96) 90%)";
 }
 
 function getHighlightBackground(color: HighlightColor): string {
@@ -188,7 +181,6 @@ export const SinglePageSurface = memo(function SinglePageSurface({
   const programmaticScrollTopRef = useRef<number | null>(null);
 
   const [fontReadyTick, setFontReadyTick] = useState(0);
-  const [showBottomFade, setShowBottomFade] = useState(false);
 
   const fontOption = getReaderFontOption(fontId);
 
@@ -208,18 +200,20 @@ export const SinglePageSurface = memo(function SinglePageSurface({
     extractedPage.blocks.length > 0;
 
   const shouldBlendOntoVintage = paperTheme === "vintage" && !isCoverArtPage;
+  const surfaceBackground =
+    isCoverArtPage && !hasTextBlocks && !isExtracting
+      ? "#FFFFFF"
+      : PAPER_THEME_COLORS[paperTheme];
 
   const syncScrollOverflowState = useCallback(() => {
     const viewportEl = viewportRef.current;
     const contentEl = contentRef.current;
     if (!viewportEl || !contentEl) {
-      setShowBottomFade(false);
       return;
     }
 
     const availableHeight = viewportEl.clientHeight;
     if (availableHeight <= 0) {
-      setShowBottomFade(false);
       return;
     }
 
@@ -230,11 +224,6 @@ export const SinglePageSurface = memo(function SinglePageSurface({
     if (!overflows && viewportEl.scrollTop !== 0) {
       viewportEl.scrollTop = 0;
     }
-
-    const hasMoreBelow =
-      overflows &&
-      viewportEl.scrollTop + availableHeight < viewportEl.scrollHeight - 3;
-    setShowBottomFade((prev) => (prev === hasMoreBelow ? prev : hasMoreBelow));
   }, []);
 
   const scrollActiveMarkerIntoView = useCallback(() => {
@@ -402,33 +391,19 @@ export const SinglePageSurface = memo(function SinglePageSurface({
     onPageScroll?.();
   }, [onPageScroll, syncScrollOverflowState]);
 
-  const handleScrollDownHintClick = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const viewportEl = viewportRef.current;
-      if (!viewportEl) return;
-      viewportEl.scrollBy({
-        top: Math.max(120, Math.round(viewportEl.clientHeight * 0.65)),
-        behavior: "smooth",
-      });
-    },
-    []
-  );
-
   return (
     <div
       ref={rootRef}
       data-book-page={pageNumber}
       className="relative h-full w-full overflow-hidden transition-colors duration-200"
-      style={{ backgroundColor: PAPER_THEME_COLORS[paperTheme] }}
+      style={{ backgroundColor: surfaceBackground }}
     >
       {isExtracting ? (
         <div className="flex h-full w-full items-center justify-center">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#000000]/15 border-t-[#000000]/55" />
         </div>
       ) : hasTextBlocks && extractedPage ? (
-        <div className="bookly-custom-text-layer relative mx-auto flex h-full w-full max-w-[760px] flex-col overflow-hidden pt-6 pr-[calc(env(safe-area-inset-right,0px)+1.5rem)] pb-6 pl-[calc(env(safe-area-inset-left,0px)+1.5rem)]">
+        <div className="bookly-custom-text-layer relative mx-auto flex h-full w-full max-w-[760px] flex-col overflow-hidden pr-[calc(env(safe-area-inset-right,0px)+1.5rem)] pl-[calc(env(safe-area-inset-left,0px)+1.5rem)]">
           <div className="relative h-full w-full overflow-hidden">
             <div
               ref={viewportRef}
@@ -437,13 +412,13 @@ export const SinglePageSurface = memo(function SinglePageSurface({
             >
               <div
                 ref={contentRef}
-                className="bookly-selectable-text w-full cursor-text text-[#181512] select-text"
+                className="bookly-selectable-text w-full cursor-text pt-5 pb-6 text-[#181512] select-text"
                 style={{
                   fontFamily: fontOption.cssFamily,
                   fontStyle: fontOption.fontStyle,
                   fontSynthesis: "weight style",
                   fontSize: `${fontSize}px`,
-                  lineHeight: 1.58,
+                  lineHeight: 1.54,
                 }}
               >
                 {extractedPage.blocks.map((block, index) => {
@@ -459,14 +434,14 @@ export const SinglePageSurface = memo(function SinglePageSurface({
                         : isSubheading
                           ? Math.max(0.65, block.gapBeforeRatio * 0.8)
                           : Math.max(
-                              0.4,
+                              0.38,
                               Math.min(0.95, block.gapBeforeRatio * 0.62)
                             );
 
                   const relativeEm = isHeading
                     ? Math.min(1.24, Math.max(1.06, block.sizeRatio * 0.96))
                     : isSubheading
-                      ? 1.0
+                      ? 0.98
                       : 1;
 
                   let highlightRange: { start: number; end: number } | null =
@@ -528,16 +503,16 @@ export const SinglePageSurface = memo(function SinglePageSurface({
                             : "normal",
                         fontSynthesis: "weight style",
                         fontSize: `${relativeEm}em`,
-                        lineHeight: isHeading ? 1.35 : 1.58,
+                        lineHeight: isHeading ? 1.34 : 1.54,
                         textAlign: block.align,
                         textIndent:
                           !isBoldTitle &&
                           block.align === "left" &&
                           block.indentRatio > 0
-                            ? "1.55em"
+                            ? "1.65em"
                             : undefined,
                         marginTop: `${marginTopEm}em`,
-                        marginBottom: isHeading ? "0.28em" : 0,
+                        marginBottom: isHeading ? "0.25em" : 0,
                         letterSpacing: isHeading ? "0.01em" : "normal",
                       }}
                     >
@@ -553,33 +528,7 @@ export const SinglePageSurface = memo(function SinglePageSurface({
                 })}
               </div>
             </div>
-
-            {showBottomFade && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute right-0 bottom-0 left-0 z-10 h-9 transition-opacity duration-150"
-                style={{
-                  background: getPaperBottomFadeGradient(paperTheme),
-                }}
-              />
-            )}
           </div>
-
-          {showBottomFade && (
-            <button
-              type="button"
-              data-page-scroll-hint
-              aria-label="Scroll down page"
-              onClick={handleScrollDownHintClick}
-              className="absolute bottom-1 left-1/2 z-20 inline-flex h-6 w-6 -translate-x-1/2 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[#000000]/60 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] active:scale-95 focus:ring-0 focus:outline-none"
-            >
-              <ChevronDown
-                className="h-4 w-4"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            </button>
-          )}
         </div>
       ) : (
         <div className="flex h-full w-full items-center justify-center overflow-hidden px-4 py-3">

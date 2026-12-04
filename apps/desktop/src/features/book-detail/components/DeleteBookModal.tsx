@@ -25,7 +25,7 @@ export function DeleteBookModal({
           onCancel();
         }
       }}
-      className="animate-fade-in fixed inset-0 z-40 flex items-center justify-center bg-[#000000]/40 px-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-[#000000]/40 px-4"
     >
       <div className="w-full max-w-[440px] rounded-[18px] border-0 bg-[#f5e5cc] px-7 py-6 text-left shadow-none ring-0 outline-none">
         <h2

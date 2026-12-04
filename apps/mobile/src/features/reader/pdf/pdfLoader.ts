@@ -148,6 +148,39 @@ function collectResolvedTree(
   }
 }
 
+function buildFallbackToc(totalPages: number): TocItem[] {
+  if (totalPages <= 0) return [];
+  if (totalPages <= 15) {
+    return Array.from({ length: totalPages }, (_, idx) => ({
+      id: `fallback-page-${idx + 1}`,
+      title: idx === 0 ? "Cover" : `Page ${idx + 1}`,
+      page: idx + 1,
+      level: 0,
+    }));
+  }
+
+  const items: TocItem[] = [
+    {
+      id: "fallback-cover",
+      title: "Cover",
+      page: 1,
+      level: 0,
+    },
+  ];
+
+  const step = totalPages > 200 ? 20 : 10;
+  for (let page = 2; page <= totalPages; page += step) {
+    items.push({
+      id: `fallback-p-${page}`,
+      title: `Page ${page}`,
+      page,
+      level: 0,
+    });
+  }
+
+  return items;
+}
+
 export async function extractPdfToc(pdf: PDFDocumentProxy): Promise<TocItem[]> {
   try {
     const outline = (await pdf.getOutline()) as RawOutlineNode[] | null;
@@ -160,10 +193,10 @@ export async function extractPdfToc(pdf: PDFDocumentProxy): Promise<TocItem[]> {
       }
     }
   } catch {
-    // Ignore malformed PDF outline streams
+    // Ignore malformed PDF outline streams and use fallback
   }
 
-  return [];
+  return buildFallbackToc(pdf.numPages);
 }
 
 export async function loadPdfCoreFromStoredPath(

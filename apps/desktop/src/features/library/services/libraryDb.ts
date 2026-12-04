@@ -258,6 +258,21 @@ export async function touchBookOpenedInDb(bookId: string): Promise<void> {
   });
 }
 
+export async function updateBookMetadataInDb(
+  bookId: string,
+  updates: { title: string; author: string | null }
+): Promise<void> {
+  await withDbRetry(async (db) => {
+    await db.execute(
+      `UPDATE books
+       SET title = $1,
+           author = $2
+       WHERE id = $3`,
+      [updates.title, updates.author, bookId]
+    );
+  });
+}
+
 export async function updateBookReadingProgressInDb(
   bookId: string,
   currentPage: number,
