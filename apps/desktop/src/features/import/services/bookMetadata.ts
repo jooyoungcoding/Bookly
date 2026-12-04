@@ -1,4 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
+import {
+  cleanBookTitle,
+  isUsableBookAuthor,
+} from "../../book-detail/services/openLibraryService";
 import type { BookFormat } from "../../library/services/libraryDb";
 
 let pdfWorkerConfigured = false;
@@ -62,7 +66,7 @@ function isUsableMetadataTitle(candidate: unknown): candidate is string {
 function cleanMetadataText(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const cleaned = value.replace(/\s+/g, " ").trim();
-  return cleaned.length > 0 ? cleaned : null;
+  return isUsableBookAuthor(cleaned) ? cleaned : null;
 }
 
 async function renderImageUrlToDataUrl(url: string): Promise<string | null> {
@@ -72,8 +76,12 @@ async function renderImageUrlToDataUrl(url: string): Promise<string | null> {
     img.onload = () => {
       try {
         const naturalWidth = img.naturalWidth || TARGET_COVER_WIDTH;
-        const naturalHeight = img.naturalHeight || Math.round(TARGET_COVER_WIDTH * 1.45);
-        const scale = Math.min(1, TARGET_COVER_WIDTH / Math.max(naturalWidth, 1));
+        const naturalHeight =
+          img.naturalHeight || Math.round(TARGET_COVER_WIDTH * 1.45);
+        const scale = Math.min(
+          1,
+          TARGET_COVER_WIDTH / Math.max(naturalWidth, 1)
+        );
         const width = Math.max(1, Math.round(naturalWidth * scale));
         const height = Math.max(1, Math.round(naturalHeight * scale));
 
@@ -110,7 +118,7 @@ async function extractPdfDetails(
 
   try {
     const totalPages = pdf.numPages || null;
-    let title = fallbackTitle;
+    let title = cleanBookTitle(fallbackTitle);
     let author: string | null = null;
 
     try {
@@ -118,7 +126,7 @@ async function extractPdfDetails(
       const info = meta?.info as Record<string, unknown> | undefined;
       if (info) {
         if (isUsableMetadataTitle(info.Title)) {
-          title = info.Title.replace(/\s+/g, " ").trim();
+          title = cleanBookTitle(info.Title.replace(/\s+/g, " ").trim());
         }
         author = cleanMetadataText(info.Author);
       }
@@ -177,13 +185,13 @@ async function extractEpubDetails(
   try {
     await book.ready;
 
-    let title = fallbackTitle;
+    let title = cleanBookTitle(fallbackTitle);
     let author: string | null = null;
 
     try {
       const meta = await book.loaded.metadata;
       if (isUsableMetadataTitle(meta?.title)) {
-        title = meta.title.replace(/\s+/g, " ").trim();
+        title = cleanBookTitle(meta.title.replace(/\s+/g, " ").trim());
       }
       author = cleanMetadataText(meta?.creator);
     } catch {

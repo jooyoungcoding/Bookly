@@ -1,0 +1,39 @@
+.bookly-page-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-y;
+}
+
+.bookly-page-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.bookly-selectable-text,
+.bookly-selectable-text * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: none;
+}
+
+.bookly-custom-text-layer ::selection {
+  background-color: rgba(0, 159, 255, 0.3);
+}
+
+.bookly-toc-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.bookly-toc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bookly-toc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.18);
+  border-radius: 9999px;
+}
+
+.bookly-toc-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.3);
+}

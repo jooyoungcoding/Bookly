@@ -1,0 +1,213 @@
+.bookly-perspective-stage {
+  perspective: 2400px;
+  perspective-origin: 50% 50%;
+}
+
+.bookly-spine-crease {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.045) 38%,
+    rgba(0, 0, 0, 0.13) 50%,
+    rgba(0, 0, 0, 0.045) 62%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+@keyframes bookly-turn-next {
+  0% {
+    transform: rotateY(0deg);
+  }
+  45% {
+    transform: rotateY(-86deg) translateZ(2px);
+  }
+  100% {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes bookly-turn-prev {
+  0% {
+    transform: rotateY(0deg);
+  }
+  45% {
+    transform: rotateY(86deg) translateZ(2px);
+  }
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes bookly-leaf-front-shade {
+  0% {
+    opacity: 0;
+  }
+  48% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes bookly-leaf-back-shade {
+  0% {
+    opacity: 0.32;
+  }
+  52% {
+    opacity: 0.18;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bookly-cast-shadow-reveal {
+  0% {
+    opacity: 0.24;
+  }
+  65% {
+    opacity: 0.1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bookly-cast-shadow-cover {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.14;
+  }
+  85% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.bookly-flip-leaf-next {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: bookly-turn-next 560ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+.bookly-flip-leaf-prev {
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: bookly-turn-prev 560ms cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+.bookly-flip-face-front {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg);
+}
+
+.bookly-flip-face-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+.bookly-shade-front-next {
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(0, 0, 0, 0.08) 35%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  animation: bookly-leaf-front-shade 560ms ease-in-out forwards;
+}
+
+.bookly-shade-back-next {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.26) 0%,
+    rgba(0, 0, 0, 0.06) 40%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  animation: bookly-leaf-back-shade 560ms ease-in-out forwards;
+}
+
+.bookly-shade-front-prev {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(0, 0, 0, 0.08) 35%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  animation: bookly-leaf-front-shade 560ms ease-in-out forwards;
+}
+
+.bookly-shade-back-prev {
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.26) 0%,
+    rgba(0, 0, 0, 0.06) 40%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  animation: bookly-leaf-back-shade 560ms ease-in-out forwards;
+}
+
+.bookly-under-reveal-shadow {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.32) 0%,
+    rgba(0, 0, 0, 0.1) 45%,
+    rgba(0, 0, 0, 0.02) 100%
+  );
+  animation: bookly-cast-shadow-reveal 560ms ease-out forwards;
+}
+
+.bookly-under-cover-shadow {
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.28) 0%,
+    rgba(0, 0, 0, 0.08) 45%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  animation: bookly-cast-shadow-cover 560ms ease-in-out forwards;
+}
+
+.bookly-toc-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.bookly-toc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bookly-toc-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.18);
+  border-radius: 9999px;
+}
+
+.bookly-toc-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+.bookly-page-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.bookly-page-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.bookly-pdf-text-layer span::selection {
+  background-color: rgba(0, 159, 255, 0.28);
+  color: transparent;
+}
+
+.bookly-custom-text-layer ::selection {
+  background-color: rgba(0, 159, 255, 0.26);
+}

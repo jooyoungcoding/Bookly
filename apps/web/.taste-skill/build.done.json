@@ -1,0 +1,11 @@
+{
+ "page": "out/index.html",
+ "dir": "/home/jooyoung/personal-project/Bookly/apps/web",
+ "kind": "software",
+ "start": "2026-12-04T04:10:27.583Z",
+ "by": "start.mjs",
+ "url": null,
+ "root": "out",
+ "category": "EPUB and PDF reader",
+ "primary": "Download Bookly"
+}

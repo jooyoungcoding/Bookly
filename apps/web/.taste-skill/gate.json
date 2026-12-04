@@ -1,0 +1,343 @@
+{
+ "start": "2026-12-04T04:10:27.583Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 0,
+ "status": "pass",
+ "history": [
+  {
+   "at": "2026-12-04T04:36:10.147Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 4,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-04T04:39:19.264Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 3,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-04T04:42:28.000Z",
+   "mode": "manual",
+   "status": "pass",
+   "fails": 0,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "out/index.html",
+  "dir": "/home/jooyoung/personal-project/Bookly/apps/web",
+  "kind": "software",
+  "start": "2026-12-04T04:10:27.583Z",
+  "by": "start.mjs",
+  "url": null,
+  "root": "out",
+  "category": "EPUB and PDF reader",
+  "primary": "Download Bookly"
+ },
+ "manual": true,
+ "roundKey": "786d7f91c7543b72:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "ecdff9d367fe07b3",
+ "page": "out/index.html",
+ "found": {
+  "fails": [],
+  "warns": [
+   {
+    "check": "overlap-text",
+    "where": "div.app__pane.app__pane--open > div.ui.ui-doc > aside.ui-doc__note.ui-panel > div.ui-doc__msg \"Warm paper #f5e5cc keeps contrast high w\"",
+    "msg": "inside div.ui.ui-doc, a box sits on the mock's own text and hides it mid-line (\"A comfortable reading line hol\")",
+    "fix": "move the box off the text (or the text off the box)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-only",
+    "where": "section#pricing \"Pricing\"",
+    "msg": "the section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "card-visual",
+    "where": "section#pricing > div.wrap > div.grid \"Reader For a local, offline EPUB and PDF\"",
+    "msg": "3 cards hold only text: no picture, icon, UI fragment or effect in any of them",
+    "fix": "give the cards a visual: an inset panel with a UI fragment, a photograph or real icons",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(1) > span.ui-win__st \"Finished\"",
+    "msg": "9 lines of text in drawn mocks read under 4.5:1 (4 colour pairs), the worst \"Finished\" in #857b6d on #f5e5cc at 3.36:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#faq / footer#contact",
+    "msg": "275px between these sections, +39% against the median 199px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link \"Download\"",
+    "msg": "\"Download\" only scrolls to #download, where nothing completes it",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Download Bookly\"",
+    "msg": "\"Download Bookly\" only scrolls to #download, where nothing completes it",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap > div.hero-text.grid > div.span-3.start-10 > a.btn.btn--primary \"Download Bookly\"",
+    "msg": "\"Download Bookly\" only scrolls to #download, where nothing completes it",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap > div.grid > article.card.card--plan:nth-of-type(1) > a.btn.btn--secondary \"Get Reader\"",
+    "msg": "\"Get Reader\" only scrolls to #download, where nothing completes it",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap > div.grid > article.card.card--plan:nth-of-type(3) > a.btn.btn--secondary \"Buy Lifetime\"",
+    "msg": "\"Buy Lifetime\" only scrolls to #download, where nothing completes it",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "footer#contact > div.wrap > div.closing__cta.close--type > a.btn.btn--primary \"Download Bookly\"",
+    "msg": "\"Download Bookly\" only scrolls to #download, where nothing completes it",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.span-3.footer__col:nth-of-type(3) > ul > li:nth-of-type(1) > a \"Download\"",
+    "msg": "\"Download\" only scrolls to #download, where nothing completes it",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo \"Bookly\"",
+    "msg": "\"Bookly\" opens a section headed \"EPUB & PDF reader for 4 platforms\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link \"Reader\"",
+    "msg": "\"Reader\" opens a section headed \"Your library and open book in one window\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(1) \"Highlights and notesMargin notes anchore\"",
+    "msg": "\"Highlights and notesMargin notes anchore\" opens a section headed \"Built for EPUB and PDF reading. Local files, annot\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(2) \"Desktop and AndroidmacOS, Windows, Linux\"",
+    "msg": "\"Desktop and AndroidmacOS, Windows, Linux\" opens a section headed \"Read on four platforms\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link \"Download\"",
+    "msg": "\"Download\" opens a section headed \"Read on four platforms\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "stranded-action",
+    "where": "div.wrap > div.hero-text.grid > div.span-3.start-10 > a.btn.btn--primary \"Download Bookly\"",
+    "msg": "stands 737px across from the nearest text of its block (\"EPUB & PDF reader for 4 platfo\")",
+    "fix": "put the button under or beside the text it belongs to",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "ul.ui-toggles__list > li.ui-tg:nth-of-type(5) > span.ui-tg__text > span.ui-tg__sub \"Translate selected words in place\"",
+    "msg": "a line of div.ui.ui-panel fades out under its edge (\"Translate selected wor\"): drawn at a fraction of #6b6357 on #fffff8, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fade-cut",
+    "where": "div.ui.ui-files > ul.ui-files__grid > li.ui-file:nth-of-type(4) > span.ui-file__kind \"PDF\"",
+    "msg": "a line of div.ui.ui-files fades out under its edge (\"PDF\"): drawn at a fraction of #6b6357 on #fffff8, half-erased",
+    "fix": "fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#pricing \"Pricing\"",
+    "msg": "2 sections over 90 words a screen outside the UI mocks (\"Pricing\" 148, \"Questions\" 142); 69 words a screen across the page (485 words in 7 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav.nav--centre",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"download bookly\"",
+    "msg": "\"download bookly\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > button.nav__toggle",
+    "msg": "the nav is lopsided: its last item ends 13px inside the content's edge (366px), while its first starts on the other edge",
+    "fix": "start the nav's first item and end its last on the content's two edges",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "overlap-text",
+    "where": "div.app__pane.app__pane--open > div.ui.ui-doc > aside.ui-doc__note.ui-panel > div.ui-doc__msg \"Keep default line measure around 62ch in\"",
+    "msg": "inside div.ui.ui-doc, a box sits on the mock's own text and hides it mid-line (\"On digital displays, pure whit\") (and 1 more like it: \"Margin note Keep default\")",
+    "fix": "move the box off the text (or the text off the box)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cut-text",
+    "where": "div.app__pane.app__pane--open > div.ui.ui-doc > article.ui-doc__page > div.ui-doc__text:nth-of-type(6) \"Switching to Focus Mode hides every tool\"",
+    "msg": "cut 3px at the bottom by the overflow of section#reader > div.wrap > div.ui.app > div.app__pane.app__pane--open: a fragment run out through its panel's edge",
+    "fix": "give the text room: no overflow clipping a line, no line past its box",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "li.ui-note:nth-of-type(2) > span.ui-note__text > span.ui-note__title > time \"EXE · MSI\"",
+    "msg": "2 lines of text in drawn mocks read under 4.5:1 (1 colour pair), the worst \"EXE · MSI\" in #878075 on #fffff8 at 3.89:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 127,
+   "layout": 4
+  }
+ },
+ "open": [],
+ "waived": [],
+ "warnCount": 27,
+ "at": "2026-12-04T04:42:28.001Z"
+}

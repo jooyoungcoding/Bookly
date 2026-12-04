@@ -1,6 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
+  cleanBookTitle,
+  fetchCanonicalBookMetadata,
+  isUsableBookAuthor,
+  markMetadataBookIdChecked,
+} from "../../book-detail/services/openLibraryService";
+import {
   getExistingFileHashes,
   insertBookIntoDb,
   type BookFormat,
@@ -72,10 +78,36 @@ async function persistPreparedBooks(
       item.title
     );
 
+    let resolvedTitle = cleanBookTitle(metadata.title || item.title);
+    let resolvedAuthor = isUsableBookAuthor(metadata.author)
+      ? metadata.author
+      : null;
+
+    // Resolve canonical title & author via Open Library + book catalogs immediately for small imports
+    if (newItems.length <= 3) {
+      try {
+        const remote = await fetchCanonicalBookMetadata(
+          metadata.title || item.title,
+          resolvedAuthor
+        );
+        if (remote.title) {
+          resolvedTitle = remote.title;
+        }
+        if (remote.author) {
+          resolvedAuthor = remote.author;
+        }
+        if (remote.networkOk && resolvedAuthor) {
+          markMetadataBookIdChecked(item.id);
+        }
+      } catch {
+        // Keep cleaned local title/author if offline
+      }
+    }
+
     const inserted = await insertBookIntoDb({
       id: item.id,
-      title: metadata.title,
-      author: metadata.author,
+      title: resolvedTitle,
+      author: resolvedAuthor,
       format: item.format,
       fileHash: item.fileHash,
       storedPath: item.storedPath,

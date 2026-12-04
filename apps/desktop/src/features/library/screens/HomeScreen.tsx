@@ -4,6 +4,7 @@ import {
   FolderOpen,
   Link,
   Loader2,
+  NotebookPen,
   Settings,
 } from "lucide-react";
 import booklyLogo from "../../../assets/bookly-logo.png";
@@ -17,33 +18,65 @@ import type { BookRecord } from "../services/libraryDb";
 export interface HomeScreenProps {
   library?: LibraryState;
   onSelectBook?: (book: BookRecord) => void;
+  onOpenNotes?: () => void;
 }
 
-export function HomeScreen({ library, onSelectBook }: HomeScreenProps) {
+export function HomeScreen({
+  library,
+  onSelectBook,
+  onOpenNotes,
+}: HomeScreenProps) {
   if (!library) {
-    return <StandaloneHomeScreen onSelectBook={onSelectBook} />;
+    return (
+      <StandaloneHomeScreen
+        onSelectBook={onSelectBook}
+        onOpenNotes={onOpenNotes}
+      />
+    );
   }
-  return <HomeScreenContent library={library} onSelectBook={onSelectBook} />;
+  return (
+    <HomeScreenContent
+      library={library}
+      onSelectBook={onSelectBook}
+      onOpenNotes={onOpenNotes}
+    />
+  );
 }
 
 function StandaloneHomeScreen({
   onSelectBook,
+  onOpenNotes,
 }: {
   onSelectBook?: (book: BookRecord) => void;
+  onOpenNotes?: () => void;
 }) {
   const library = useLibrary();
-  return <HomeScreenContent library={library} onSelectBook={onSelectBook} />;
+  return (
+    <HomeScreenContent
+      library={library}
+      onSelectBook={onSelectBook}
+      onOpenNotes={onOpenNotes}
+    />
+  );
 }
 
 function HomeScreenContent({
   library,
   onSelectBook,
+  onOpenNotes,
 }: {
   library: LibraryState;
   onSelectBook?: (book: BookRecord) => void;
+  onOpenNotes?: () => void;
 }) {
-  const { books, leftOnReadBooks, isLoading, refreshBooks, markBookOpened } =
-    library;
+  const {
+    books,
+    leftOnReadBooks,
+    isLoading,
+    refreshBooks,
+    markBookOpened,
+    removeFromLeftOnRead,
+  } = library;
 
   const handleBookClick = (selected: BookRecord) => {
     if (onSelectBook) {
@@ -114,82 +147,18 @@ function HomeScreenContent({
             />
 
             <div className="flex items-center gap-5">
-              <div ref={settingsRef} className="relative flex items-center">
-                <button
-                  type="button"
-                  disabled={isImporting}
-                  aria-label="Settings"
-                  aria-haspopup="menu"
-                  aria-expanded={isSettingsOpen}
-                  onClick={() => setIsSettingsOpen((prev) => !prev)}
-                  className="inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-1 text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] active:opacity-75 disabled:cursor-wait disabled:opacity-60 focus:ring-0 focus:outline-none"
-                >
-                  {isImporting ? (
-                    <Loader2
-                      className="h-[18px] w-[18px] animate-spin"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Settings
-                      className="h-[18px] w-[18px]"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-
-                {isSettingsOpen && !isImporting && (
-                  <div
-                    role="menu"
-                    className="animate-fade-in absolute top-full right-0 z-20 mt-2 flex min-w-[152px] flex-col rounded-[10px] border-0 bg-[#ffffff] py-1.5 shadow-none ring-0 outline-none"
-                  >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => handleSettingsAction(importFiles)}
-                      className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3.5 py-2 text-left text-xs font-medium whitespace-nowrap text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] focus-visible:text-[#f56565] active:text-[#f56565] focus:ring-0 focus:outline-none"
-                    >
-                      <FilePlus
-                        className="h-4 w-4 shrink-0"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                      <span>Import file</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => handleSettingsAction(importFolder)}
-                      className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3.5 py-2 text-left text-xs font-medium whitespace-nowrap text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] focus-visible:text-[#f56565] active:text-[#f56565] focus:ring-0 focus:outline-none"
-                    >
-                      <FolderOpen
-                        className="h-4 w-4 shrink-0"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                      <span>Import folder</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() =>
-                        handleSettingsAction(() => setIsUrlModalOpen(true))
-                      }
-                      className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3.5 py-2 text-left text-xs font-medium whitespace-nowrap text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] focus-visible:text-[#f56565] active:text-[#f56565] focus:ring-0 focus:outline-none"
-                    >
-                      <Link
-                        className="h-4 w-4 shrink-0"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                      <span>Paste URL</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                aria-label="Notes"
+                onClick={onOpenNotes}
+                className="inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-1 text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] active:opacity-75 focus:ring-0 focus:outline-none"
+              >
+                <NotebookPen
+                  className="h-[18px] w-[18px]"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              </button>
 
               <button
                 type="button"
@@ -200,7 +169,89 @@ function HomeScreenContent({
             </div>
           </header>
 
-          <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-10 px-6 pt-2 pb-14">
+          <aside
+            aria-label="Sidebar settings"
+            className="fixed bottom-6 left-6 z-20 flex w-9 flex-col items-center"
+          >
+            <div ref={settingsRef} className="relative flex items-center">
+              <button
+                type="button"
+                disabled={isImporting}
+                aria-label="Settings"
+                aria-haspopup="menu"
+                aria-expanded={isSettingsOpen}
+                onClick={() => setIsSettingsOpen((prev) => !prev)}
+                className="inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-1 text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] active:opacity-75 disabled:cursor-wait disabled:opacity-60 focus:ring-0 focus:outline-none"
+              >
+                {isImporting ? (
+                  <Loader2
+                    className="h-[19px] w-[19px] animate-spin"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Settings
+                    className="h-[19px] w-[19px]"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+
+              {isSettingsOpen && !isImporting && (
+                <div
+                  role="menu"
+                  className="animate-fade-in absolute bottom-0 left-full z-30 ml-3 flex min-w-[152px] flex-col rounded-[10px] border-0 bg-[#ffffff] py-1.5 shadow-none ring-0 outline-none"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleSettingsAction(importFiles)}
+                    className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3.5 py-2 text-left text-xs font-medium whitespace-nowrap text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] focus-visible:text-[#f56565] active:text-[#f56565] focus:ring-0 focus:outline-none"
+                  >
+                    <FilePlus
+                      className="h-4 w-4 shrink-0"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    <span>Import file</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleSettingsAction(importFolder)}
+                    className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3.5 py-2 text-left text-xs font-medium whitespace-nowrap text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] focus-visible:text-[#f56565] active:text-[#f56565] focus:ring-0 focus:outline-none"
+                  >
+                    <FolderOpen
+                      className="h-4 w-4 shrink-0"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    <span>Import folder</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() =>
+                      handleSettingsAction(() => setIsUrlModalOpen(true))
+                    }
+                    className="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-3.5 py-2 text-left text-xs font-medium whitespace-nowrap text-[#000000]/80 shadow-none ring-0 outline-none transition-colors duration-150 hover:text-[#f56565] focus-visible:text-[#f56565] active:text-[#f56565] focus:ring-0 focus:outline-none"
+                  >
+                    <Link
+                      className="h-4 w-4 shrink-0"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                    <span>Paste URL</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </aside>
+
+          <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-10 pt-2 pr-6 pb-14 pl-20 xl:px-6">
             {leftOnReadBooks.length > 0 && (
               <section aria-labelledby="section-left-on-read">
                 <h2
@@ -215,8 +266,8 @@ function HomeScreenContent({
                     <BookCard
                       key={book.id}
                       book={book}
-                      showProgress
                       onSelect={handleBookClick}
+                      onRemove={(item) => void removeFromLeftOnRead(item.id)}
                     />
                   ))}
                 </div>
