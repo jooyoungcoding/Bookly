@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 const RELEASE_VERSION = "v0.1.0";
 const RELEASE_BASE_URL = `https://github.com/jooyoungcoding/Bookly/releases/download/${RELEASE_VERSION}`;
 
@@ -26,11 +28,12 @@ export async function GET(
   const githubDownloadUrl = `${RELEASE_BASE_URL}/${filename}`;
 
   try {
-    // Resolve GitHub's 302 redirect server-side so mobile browsers (especially Android)
-    // download directly from the CDN asset URL and never open the GitHub app/page.
+    // Resolve GitHub's 302 redirect server-side without caching the expiring signed URL
+    // so mobile browsers download directly from the CDN and never open GitHub.
     const res = await fetch(githubDownloadUrl, {
       method: "HEAD",
       redirect: "manual",
+      cache: "no-store",
       headers: {
         "User-Agent": "Bookly-Web-Downloader/1.0",
       },
@@ -41,7 +44,7 @@ export async function GET(
       return NextResponse.redirect(cdnUrl, {
         status: 302,
         headers: {
-          "Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-cache, must-revalidate",
         },
       });
     }
@@ -52,7 +55,7 @@ export async function GET(
   return NextResponse.redirect(githubDownloadUrl, {
     status: 302,
     headers: {
-      "Cache-Control": "no-store",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
     },
   });
 }

@@ -151,7 +151,6 @@ export function DownloadSection() {
                 <a
                   key={action.label}
                   href={action.href}
-                  download={action.file}
                   onClick={() => setNotice(`Downloading ${action.file}...`)}
                   className="btn btn--secondary"
                 >
