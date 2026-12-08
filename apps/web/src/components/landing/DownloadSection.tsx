@@ -5,14 +5,11 @@ import { useState } from "react";
 type PlatformId = "windows" | "linux" | "android";
 
 const RELEASE_VERSION = "v0.1.0";
-const RELEASE_BASE_URL = `https://github.com/jooyoungcoding/Bookly/releases/download/${RELEASE_VERSION}`;
-const RELEASE_PAGE_URL = `https://github.com/jooyoungcoding/Bookly/releases/tag/${RELEASE_VERSION}`;
 
 interface DownloadAction {
   label: string;
   file: string;
   href: string;
-  external?: boolean;
 }
 
 interface PlatformInfo {
@@ -36,12 +33,12 @@ const PLATFORMS: PlatformInfo[] = [
       {
         label: "Download Windows EXE",
         file: "Bookly_0.1.0_x64-setup.exe",
-        href: `${RELEASE_BASE_URL}/Bookly_0.1.0_x64-setup.exe`,
+        href: "/api/download/windows-exe",
       },
       {
         label: "Download Windows MSI",
         file: "Bookly_0.1.0_x64_en-US.msi",
-        href: `${RELEASE_BASE_URL}/Bookly_0.1.0_x64_en-US.msi`,
+        href: "/api/download/windows-msi",
       },
     ],
   },
@@ -56,17 +53,17 @@ const PLATFORMS: PlatformInfo[] = [
       {
         label: "Download AppImage",
         file: "Bookly_0.1.0_amd64.AppImage",
-        href: `${RELEASE_BASE_URL}/Bookly_0.1.0_amd64.AppImage`,
+        href: "/api/download/linux-appimage",
       },
       {
         label: "Download Fedora RPM",
         file: "Bookly-0.1.0-1.x86_64.rpm",
-        href: `${RELEASE_BASE_URL}/Bookly-0.1.0-1.x86_64.rpm`,
+        href: "/api/download/linux-rpm",
       },
       {
         label: "Download Debian DEB",
         file: "Bookly_0.1.0_amd64.deb",
-        href: `${RELEASE_BASE_URL}/Bookly_0.1.0_amd64.deb`,
+        href: "/api/download/linux-deb",
       },
     ],
   },
@@ -81,13 +78,7 @@ const PLATFORMS: PlatformInfo[] = [
       {
         label: "Download Android APK",
         file: "app-universal-release.apk",
-        href: `${RELEASE_BASE_URL}/app-universal-release.apk`,
-      },
-      {
-        label: "View GitHub Release",
-        file: `Bookly ${RELEASE_VERSION}`,
-        href: RELEASE_PAGE_URL,
-        external: true,
+        href: "/api/download/android-apk",
       },
     ],
   },
@@ -160,16 +151,8 @@ export function DownloadSection() {
                 <a
                   key={action.label}
                   href={action.href}
-                  target={action.external ? "_blank" : undefined}
-                  rel={action.external ? "noreferrer" : undefined}
-                  download={action.external ? undefined : action.file}
-                  onClick={() =>
-                    setNotice(
-                      action.external
-                        ? `Opening ${action.file}`
-                        : `Downloading ${action.file}...`,
-                    )
-                  }
+                  download={action.file}
+                  onClick={() => setNotice(`Downloading ${action.file}...`)}
                   className="btn btn--secondary"
                 >
                   {action.label}
