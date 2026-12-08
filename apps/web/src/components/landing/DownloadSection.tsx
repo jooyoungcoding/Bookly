@@ -4,16 +4,24 @@ import { useState } from "react";
 
 type PlatformId = "windows" | "linux" | "android";
 
+const RELEASE_VERSION = "v0.1.0";
+const RELEASE_BASE_URL = `https://github.com/jooyoungcoding/Bookly/releases/download/${RELEASE_VERSION}`;
+const RELEASE_PAGE_URL = `https://github.com/jooyoungcoding/Bookly/releases/tag/${RELEASE_VERSION}`;
+
+interface DownloadAction {
+  label: string;
+  file: string;
+  href: string;
+  external?: boolean;
+}
+
 interface PlatformInfo {
   id: PlatformId;
   name: string;
   tagline: string;
   version: string;
   requirements: string;
-  primaryLabel: string;
-  primaryFile: string;
-  secondaryLabel: string;
-  secondaryFile: string;
+  actions: DownloadAction[];
 }
 
 const PLATFORMS: PlatformInfo[] = [
@@ -22,36 +30,66 @@ const PLATFORMS: PlatformInfo[] = [
     name: "Windows",
     tagline:
       "Lightweight 64-bit desktop installer for Windows 10 and 11 with local library storage.",
-    version: "v1.0.0",
+    version: RELEASE_VERSION,
     requirements: "Windows 10 / 11 (64-bit)",
-    primaryLabel: "Download Windows EXE",
-    primaryFile: "Bookly-Setup-1.0.0-x64.exe",
-    secondaryLabel: "Download Windows MSI",
-    secondaryFile: "Bookly-1.0.0-x64.msi",
+    actions: [
+      {
+        label: "Download Windows EXE",
+        file: "Bookly_0.1.0_x64-setup.exe",
+        href: `${RELEASE_BASE_URL}/Bookly_0.1.0_x64-setup.exe`,
+      },
+      {
+        label: "Download Windows MSI",
+        file: "Bookly_0.1.0_x64_en-US.msi",
+        href: `${RELEASE_BASE_URL}/Bookly_0.1.0_x64_en-US.msi`,
+      },
+    ],
   },
   {
     id: "linux",
     name: "Linux",
     tagline:
-      "Portable AppImage and Debian package for Linux desktops with full offline EPUB and PDF support.",
-    version: "v1.0.0",
+      "Portable AppImage, Fedora RPM, and Debian DEB packages for Linux desktops with full offline EPUB and PDF support.",
+    version: RELEASE_VERSION,
     requirements: "Ubuntu 22.04+, Fedora, Arch (x86_64)",
-    primaryLabel: "Download AppImage",
-    primaryFile: "Bookly-1.0.0-x86_64.AppImage",
-    secondaryLabel: "Download Debian DEB",
-    secondaryFile: "bookly_1.0.0_amd64.deb",
+    actions: [
+      {
+        label: "Download AppImage",
+        file: "Bookly_0.1.0_amd64.AppImage",
+        href: `${RELEASE_BASE_URL}/Bookly_0.1.0_amd64.AppImage`,
+      },
+      {
+        label: "Download Fedora RPM",
+        file: "Bookly-0.1.0-1.x86_64.rpm",
+        href: `${RELEASE_BASE_URL}/Bookly-0.1.0-1.x86_64.rpm`,
+      },
+      {
+        label: "Download Debian DEB",
+        file: "Bookly_0.1.0_amd64.deb",
+        href: `${RELEASE_BASE_URL}/Bookly_0.1.0_amd64.deb`,
+      },
+    ],
   },
   {
     id: "android",
     name: "Android",
     tagline:
-      "Read your warm-paper library on phones and tablets with PDF reflow and synced bookmarks.",
-    version: "v1.0.0",
+      "Read your warm-paper library on phones and tablets with PDF reflow, TOC drawer, and highlights.",
+    version: RELEASE_VERSION,
     requirements: "Android 10 (API 29) or later",
-    primaryLabel: "Download Android APK",
-    primaryFile: "Bookly-1.0.0-universal.apk",
-    secondaryLabel: "Check Google Play status",
-    secondaryFile: "Google Play Store (coming soon)",
+    actions: [
+      {
+        label: "Download Android APK",
+        file: "app-universal-release.apk",
+        href: `${RELEASE_BASE_URL}/app-universal-release.apk`,
+      },
+      {
+        label: "View GitHub Release",
+        file: `Bookly ${RELEASE_VERSION}`,
+        href: RELEASE_PAGE_URL,
+        external: true,
+      },
+    ],
   },
 ];
 
@@ -61,10 +99,6 @@ export function DownloadSection() {
 
   const active =
     PLATFORMS.find((platform) => platform.id === selected) ?? PLATFORMS[0];
-
-  const handleDownloadClick = (fileLabel: string) => {
-    setNotice(`Selected build: ${fileLabel}`);
-  };
 
   return (
     <section className="section" id="download" aria-labelledby="download-h">
@@ -122,20 +156,25 @@ export function DownloadSection() {
             </div>
 
             <div className="dl-actions">
-              <button
-                type="button"
-                onClick={() => handleDownloadClick(active.primaryFile)}
-                className="btn btn--secondary"
-              >
-                {active.primaryLabel}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDownloadClick(active.secondaryFile)}
-                className="btn btn--secondary"
-              >
-                {active.secondaryLabel}
-              </button>
+              {active.actions.map((action) => (
+                <a
+                  key={action.label}
+                  href={action.href}
+                  target={action.external ? "_blank" : undefined}
+                  rel={action.external ? "noreferrer" : undefined}
+                  download={action.external ? undefined : action.file}
+                  onClick={() =>
+                    setNotice(
+                      action.external
+                        ? `Opening ${action.file}`
+                        : `Downloading ${action.file}...`,
+                    )
+                  }
+                  className="btn btn--secondary"
+                >
+                  {action.label}
+                </a>
+              ))}
             </div>
 
             {notice && (
@@ -182,7 +221,7 @@ export function DownloadSection() {
                         />
                         <span className="ui-note__text">
                           <span className="ui-note__title">
-                            Bookly v1.0.0 ready
+                            Bookly {RELEASE_VERSION} ready
                             <time>Windows</time>
                           </span>
                           <span className="ui-note__body">
@@ -194,16 +233,13 @@ export function DownloadSection() {
                         </span>
                       </li>
                       <li className="ui-note">
-                        <span
-                          className="ui-avatar ui-note__av"
-                          data-tone="3"
-                        >
+                        <span className="ui-avatar ui-note__av" data-tone="3">
                           LN
                         </span>
                         <span className="ui-note__text">
                           <span className="ui-note__title">
                             Linux x86_64
-                            <time>AppImage · DEB</time>
+                            <time>AppImage · RPM · DEB</time>
                           </span>
                           <span className="ui-note__body">
                             Offline library with warm paper default
