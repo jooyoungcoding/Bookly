@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type PlatformId = "windows" | "linux" | "android";
 
-const RELEASE_VERSION = "v0.1.0";
+const RELEASE_VERSION = "v0.1.1";
 
 interface DownloadAction {
   label: string;
@@ -32,12 +32,12 @@ const PLATFORMS: PlatformInfo[] = [
     actions: [
       {
         label: "Download Windows EXE",
-        file: "Bookly_0.1.0_x64-setup.exe",
+        file: "Bookly_0.1.1_x64-setup.exe",
         href: "/api/download/windows-exe",
       },
       {
         label: "Download Windows MSI",
-        file: "Bookly_0.1.0_x64_en-US.msi",
+        file: "Bookly_0.1.1_x64_en-US.msi",
         href: "/api/download/windows-msi",
       },
     ],
@@ -52,17 +52,17 @@ const PLATFORMS: PlatformInfo[] = [
     actions: [
       {
         label: "Download AppImage",
-        file: "Bookly_0.1.0_amd64.AppImage",
+        file: "Bookly_0.1.1_amd64.AppImage",
         href: "/api/download/linux-appimage",
       },
       {
         label: "Download Fedora RPM",
-        file: "Bookly-0.1.0-1.x86_64.rpm",
+        file: "Bookly-0.1.1-1.x86_64.rpm",
         href: "/api/download/linux-rpm",
       },
       {
         label: "Download Debian DEB",
-        file: "Bookly_0.1.0_amd64.deb",
+        file: "Bookly_0.1.1_amd64.deb",
         href: "/api/download/linux-deb",
       },
     ],
